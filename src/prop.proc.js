@@ -1,34 +1,30 @@
-function parseVal(value) {
-  try {
-    return JSON.parse(value);
-  } catch (e) { }
-  return value;
+const { parseArgs } = require('./utils.js')
+
+function setDeep(target, path, value) {
+  const parts = path.split('.')
+  let obj = target
+  for (let i = 0; i < parts.length - 1; i++) {
+    const k = parts[i]
+    if (typeof obj[k] !== 'object' || obj[k] === null) obj[k] = {}
+    obj = obj[k]
+  }
+  obj[parts[parts.length - 1]] = value
 }
+
 module.exports = async function prop(node, args, ctx) {
   if (!node || node.type !== 'llm') {
-    return node;
+    return node
   }
 
-  const re = /(?<name>\w+)\s*=/;
-  let lastName;
-  let m;
-  let text = args;
-  const vars = {};
-  while ((m = re.exec(text)) !== null) {
-    const { name } = m.groups;
-
-    if (lastName) {
-      vars[lastName] = parseVal(text.slice(0, m.index).trim());
-    }
-    text = text.slice(m.index + m[0].length);
-    lastName = name;
+  const parsed = parseArgs(args)
+  const vars = {}
+  for (const key in parsed) {
+    if (key === 'text') continue // parseArgs fallback marker
+    setDeep(vars, key, parsed[key])
   }
 
-  if (lastName) {
-    vars[lastName] = parseVal(text.trim());
-  }
   return {
     ...node,
-    exec: async (payload, ctx) => node.exec({ ...payload, ...vars }, ctx)
-  };
-};
+    exec: async (payload, ctx2) => node.exec({ ...payload, ...vars }, ctx2)
+  }
+}

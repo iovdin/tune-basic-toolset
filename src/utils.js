@@ -1,5 +1,5 @@
 function parseArgs(str) {
-  if (!/^\s*[_$A-Za-z0-9]+=/.test(str)) {
+  if (!/^\s*[_$A-Za-z0-9][_$A-Za-z0-9.]*\s*=/.test(str)) {
     return { text: str.trim() };
   }
 
@@ -48,6 +48,9 @@ function parseArgs(str) {
     if (low === 'true') return true;
     if (low === 'false') return false;
     if (low === 'null') return null;
+    if (v[0] === '{' || v[0] === '[') {
+      try { return JSON.parse(v); } catch (e) { }
+    }
     return v;
   }
 

@@ -3,7 +3,8 @@ const tune = require('tune-sdk');
 const patch = require('../src/patch.tool.js');
 const filter = require('../src/filter.proc.js');
 const fs = require('fs');
-const { usageRender, usageParse } = require('../src/utils.js');
+const { usageRender, usageParse, parseArgs } = require('../src/utils.js');
+const prop = require('../src/prop.proc.js');
 
 const tests = {};
 
@@ -157,6 +158,35 @@ tests.usage_literals_and_errors = async function() {
   assert.throws(() => usageRender('%C:0.2', {}), RangeError);
   assert.throws(() => usageRender('%C:.101', {}), RangeError);
   assert.throws(() => usageRender('%i', { prompt_tokens: NaN }), TypeError);
+};
+
+tests.parseArgs_dotted_and_json = async function() {
+  assert.deepStrictEqual(parseArgs('a.b.c=1'), { 'a.b.c': 1 });
+  assert.deepStrictEqual(parseArgs('x = hello'), { x: 'hello' });
+  assert.deepStrictEqual(parseArgs('j={"k":[1,2]}'), { j: { k: [1, 2] } });
+  assert.deepStrictEqual(parseArgs('t="a \\"b\\" c"'), { t: 'a "b" c' });
+  assert.deepStrictEqual(parseArgs('plain text'), { text: 'plain text' });
+  assert.deepStrictEqual(parseArgs('f=true n=null z=2.5'), { f: true, n: null, z: 2.5 });
+};
+
+tests.prop_nested_and_quotes = async function() {
+  const execs = [];
+  const node = { type: 'llm', exec: async (payload) => execs.push(payload) };
+  const withVars = await prop(node, 'sampling.temperature=0.7 sampling.top_p={"a":[1,2]} label="my \\"effort\\""');
+  await withVars.exec({ keep: 1 });
+  assert.deepStrictEqual(execs[0], {
+    keep: 1,
+    sampling: { temperature: 0.7, top_p: { a: [1, 2] } },
+    label: 'my "effort"',
+  });
+};
+
+tests.prop_fallback_text_ignored = async function() {
+  const execs = [];
+  const node = { type: 'llm', exec: async (payload) => execs.push(payload) };
+  const withVars = await prop(node, 'no key=value pairs here');
+  await withVars.exec({ keep: 1 });
+  assert.deepStrictEqual(execs[0], { keep: 1 });
 };
 
 async function run(testList){
