@@ -4,7 +4,7 @@ module.exports = async function tail(node, args, context) {
   }
 
   const n = parseInt(args, 10);
-  const count = (isNaN(n) || n <= 0) ? 20 : n;
+  const count = (isNaN(n) || n <= 0) ? 10 : n;
 
 
   if (node.type === 'text') {
@@ -21,7 +21,7 @@ module.exports = async function tail(node, args, context) {
   return {
     ...node,
     exec: async (payload, ctx) => {
-      let startIndex = Math.max(0, payload.messages.length - count)
+      let startIndex = Math.max(Math.floor(payload.messages.length / count) * count - count);
       startIndex = payload.messages.findIndex((msg, index) => (index >= startIndex) && (msg.role === 'user' || msg.role ==='assistant'))
       const messages = payload.messages.filter(
         (message, index) => (message.role === "system") || (index >= startIndex))
