@@ -1,10 +1,17 @@
-const fs = require('fs').promises;
-const path = require('path');
-
 module.exports = async function writeFile({ filename, text }, ctx) {
-  await ctx.write(filename, text)
-  if (!text) {
-    return "written empty string"
+  try {
+    let res = await ctx.write(filename, text)
+    if (!res) {
+      return 'nothing is written'
+    }
+    if (typeof(res) !== 'boolean') {
+      return res;
+    }
+    if (!text) {
+      return "written empty string"
+    }
+    return `written ${text.length} bytes/chars`;
+  } catch (e) {
+    return `Failed to write file:\n${e.message}`
   }
-  return `written ${text.length} bytes/chars`;
 };

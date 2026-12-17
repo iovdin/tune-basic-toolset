@@ -1,6 +1,6 @@
 const { parseArgs, usageRender } = require('./utils.js');
 
-module.exports = async function usage(node, args) {
+module.exports = async function usage(node, args, ctx) {
   if (!node) return
 
   const template = (args || "").trim() || '↑%i:h/%c:h ↓%o:h[ %C:100.2¢]'

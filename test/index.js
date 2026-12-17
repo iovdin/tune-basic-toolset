@@ -23,9 +23,30 @@ tests.patch = async function() {
     const ctx = tune.makeContext(env, async function write(filename, content) {
         res = content
     })
-    await patch({text, filename}, ctx)
+    assert.strictEqual(await patch({text, filename}, ctx), 'patched')
     assert.equal(result.trim(), res.trim())
   }
+}
+
+tests.patch_validation = async function() {
+  const writes = [];
+  const ctx = {
+    read: async () => 'a\r\nb\r\nc\r\n',
+    write: async (_, content) => { writes.push(content) }
+  };
+  const apply = text => patch({ filename: 'sample', text }, ctx);
+  const block = (a, b) => `<<<<<<< ORIGINAL\n${a}\n=======\n${b}\n>>>>>>> UPDATED`;
+  const first = block('a', 'A');
+  assert.match(await apply(first + '\n' + block('missing', 'B')), /block 2\/2 ORIGINAL not found/);
+  assert.match(await apply(first + '\n<<<<<<< ORIGINAL\nb'), /Incomplete block 2/);
+  assert.match(await apply(block('', 'B')), /Empty ORIGINAL/);
+  assert.match(await apply(block('a', 'a')), /no changes/);
+  assert.deepStrictEqual(writes, []);
+  const text = first + '\n' + block('b\nc', '$1\nC');
+  assert.strictEqual(await apply(text.replace(/\n/g, '\r\n')), 'patched');
+  assert.deepStrictEqual(writes, ['A\r\n$1\r\nC\r\n']);
+  ctx.write = async () => false;
+  assert.match(await apply(first), /write failed/);
 }
 
 tests.filter_single = async function() {

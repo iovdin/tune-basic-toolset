@@ -1,6 +1,9 @@
 const { relative, dirname } = require('path');
 
 module.exports = async function readFile({ filename, linenum, autotext, inline }, ctx) {
+  if (!filename) {
+    return "filename is not passed"
+  }
   let resolved = await ctx.resolve(filename);
   if (!resolved) {
     return "File not found";
@@ -16,13 +19,14 @@ module.exports = async function readFile({ filename, linenum, autotext, inline }
     return resolved.read()
   }
   const relFile = relative(process.cwd(), filename) + trailDir;
-  const pathArr = [ relFile ];
+  const pathArr = [ relFile, "init file not found" ];
   if (resolved.type !== 'text' && resolved.type !== "image" && ((typeof autotext === 'undefined') || autotext) && resolved.read) {
     pathArr.push('text');
   }
   if (linenum) {
     pathArr.push('linenum');
   }
+
   if (pathArr.length > 1) {
     return`@{ ${pathArr.join(" | ")} }`;
   }

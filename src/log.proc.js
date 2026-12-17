@@ -1,5 +1,6 @@
 const fs = require("fs")
 const path = require("path")
+const tune = require("tune-sdk")
 
 module.exports = async (node, args, ctx)  => { 
   if (!node || node.type !== 'llm') {
@@ -17,7 +18,7 @@ module.exports = async (node, args, ctx)  => {
         const body = JSON.parse(res.body)
         payload = {...res, body};
         const filename = args.trim() || "log.json"
-        const content =  path.extname(filename) == ".chat" ? ctx.msg2text(payload.body.messages, true) : JSON.stringify(payload, null, "  ") 
+        const content =  path.extname(filename) == ".chat" ? tune.msg2text(payload.body.messages, true) : JSON.stringify(payload, null, "  ") 
         fs.writeFileSync(filename, content);
         return res
       }

@@ -11,6 +11,7 @@ module.exports = async function init(node, args, ctx) {
   
   return {
     type: "text", 
+    name: "not_found",
     read: async () => content 
   }
 } 
