@@ -6,12 +6,12 @@ function parse(text) {
   const lines = (fenced ? fenced[1] : body).split('\n');
   let start, separator;
   for (const [i, line] of lines.entries()) {
-    if (/^<{6,}\s*ORIGINAL\s*$/.test(line)) {
+    if (/^<{6,}\s*(?:ORIGINAL|SEARCH)\s*$/.test(line)) {
       if (start !== undefined) break;
       start = i + 1;
     } else if (/^={6,}\s*$/.test(line) && start !== undefined && separator === undefined) {
       separator = i;
-    } else if (/^>{6,}\s*UPDATED\s*$/.test(line)) {
+    } else if (/^>{6,}\s*(?:UPDATED|REPLACE)\s*$/.test(line)) {
       if (separator === undefined) return { error: `Malformed block ${blocks.length + 1}` };
       const original = lines.slice(start, separator).join('\n');
       if (!original.trim()) return { error: `Empty ORIGINAL in block ${blocks.length + 1}` };

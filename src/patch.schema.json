@@ -5,7 +5,7 @@
     "properties": {
       "text": {
         "type": "string",
-        "description": "Repeat this format without commentary or line numbers:\n<<<<<<< ORIGINAL\nold code\n=======\nnew code\n>>>>>>> UPDATED\nCopy nonempty ORIGINAL text exactly, including indentation. All exact occurrences are replaced; include enough context to target a unique match."
+        "description": "Repeat this format without commentary or line numbers:\n<<<<<<< ORIGINAL\nold code\n=======\nnew code\n>>>>>>> UPDATED\nSEARCH may be used instead of ORIGINAL, and REPLACE instead of UPDATED; mixed pairs are also supported. Copy nonempty search text exactly, including indentation. All exact occurrences are replaced; include enough context to target a unique match."
       },
       "filename": {
         "type": "string",
