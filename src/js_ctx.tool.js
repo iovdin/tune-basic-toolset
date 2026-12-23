@@ -1,10 +1,10 @@
-const { parseScript } = require('esprima');
+const { parse } = require('acorn');
 const { generate } = require('escodegen');
 const vm = require('node:vm');
 
 module.exports = async function js({ text }, ctx) {
   let code = `(async () =>{\n${text}\n})()`
-  const ast = parseScript(code, { range: true });
+  const ast = parse(code, { ecmaVersion: 'latest', sourceType: 'script', ranges: true });
 
   const bodyAst = ast.body[ast.body.length - 1].expression.callee.body;
   const lastNode = bodyAst.body[bodyAst.body.length - 1];

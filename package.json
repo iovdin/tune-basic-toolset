@@ -1,6 +1,6 @@
 {
   "name": "tune-basic-toolset",
-  "version": "0.2.19",
+  "version": "0.2.20",
   "description": "Basic toolset for tune, like shell, readfile, writefile etc",
   "main": "src/index.js",
   "files": [
@@ -33,7 +33,7 @@
     "tune-sdk": "latest"
   },
   "dependencies": {
-    "escodegen": "^2.1.0",
-    "esprima": "^4.0.1"
+    "acorn": "^8.19.2",
+    "escodegen": "^2.1.0"
   }
 }

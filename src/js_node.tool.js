@@ -1,4 +1,4 @@
-const { parseScript } = require('esprima');
+const { parse } = require('acorn');
 const { generate } = require('escodegen');
 const { spawnSync } = require('child_process');
 const { writeFileSync, unlinkSync }  = require('fs');
@@ -6,7 +6,7 @@ const { randomBytes } = require('crypto');
 
 module.exports = async function execute({ text, inputType }, ctx) {
   // Parse the code into an Abstract Syntax Tree (AST)
-  const ast = parseScript(text, { range: true });
+  const ast = parse(text, { ecmaVersion: 'latest', sourceType: inputType === 'module' ? 'module' : 'script', ranges: true });
 
   if (ast.body.length === 0) {
     return null;
